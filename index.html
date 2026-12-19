@@ -56,6 +56,10 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
 <div class="card tablewrap"><table><thead><tr><th>Scenario</th><th>Return</th><th>Corpus</th><th>Today's value</th></tr></thead><tbody id="scenarioTable"></tbody></table></div>
 <div class="section-title"><h2>Portfolio allocation</h2></div>
 <div class="card"><div class="allocbar" id="allocBar"></div><div class="alloclegend" id="allocLegend"></div><div class="sub" style="margin-top:10px">The allocation is shown for reference. The projection applies the selected blended portfolio return to the entire corpus.</div></div>
+<div class="card" style="margin-top:14px"><h2>Use it like an app</h2><div class="grid two"><div><h3>iPhone / iPad</h3><ol style="margin:0;padding-left:19px;font-size:13px"><li>Open this calculator in <b>Safari</b>.</li><li>Tap the <b>Share</b> icon.</li><li>Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li></ol></div><div><h3>Android</h3><ol style="margin:0;padding-left:19px;font-size:13px"><li>Open this calculator in <b>Chrome</b>.</li><li>Tap the <b>three-dot menu</b> (⋮).</li><li>Choose <b>Add to Home screen</b> and confirm.</li></ol></div></div><p class="sub" style="margin:10px 0 0">This creates a home-screen shortcut for quick access. No app download or account is needed.</p></div>
+<div class="section-title"><h2>Combined retirement outlook: NPS + EPF</h2></div>
+<div class="grid two"><div class="card"><div class="kpi-label">Projected EPF balance</div><div class="kpi-value" id="epfKpi">—</div><div class="sub" id="epfSub">Based on salary growth and assumed EPF interest</div></div><div class="card"><div class="kpi-label">Combined NPS + EPF corpus</div><div class="kpi-value" id="combinedKpi">—</div><div class="sub" id="combinedSub">Base-case NPS plus projected EPF</div></div></div>
+<div class="card" style="margin-top:12px"><h2>Contribution-stop scenario</h2><div id="stopSummary" class="sub">Choose a contribution plan in Inputs to see the impact.</div></div>
 <div class="note" style="margin-top:14px">Illustrative market-linked projection, not a guaranteed return or pension quote. Actual NPS outcomes depend on investment performance, charges, contributions and rules at exit.</div>
 </section>
 
@@ -76,10 +80,15 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
 <div class="field"><label for="basicPay">Monthly basic pay (₹)</label><input id="basicPay" type="number" min="0" step="500" placeholder="e.g. 50000"></div>
 <div class="field"><label for="daPay">Monthly dearness allowance (₹)</label><input id="daPay" type="number" min="0" step="500" value="0"><small>Enter DA only if included in salary for NPS purposes.</small></div>
 <div class="field"><label for="employerEpfRate">Employer EPF rate (% of Basic + DA)</label><input id="employerEpfRate" type="number" min="0" max="100" step="0.5" value="12"><small>Default 12%. Adjust if your employer uses a PF wage ceiling or a different rate.</small></div>
+<div class="field"><label for="employeeEpfRate">Employee EPF rate (% of Basic + DA)</label><input id="employeeEpfRate" type="number" min="0" max="100" step="0.5" value="12"></div>
+<div class="field"><label for="salaryGrowth">Expected annual salary growth (%)</label><input id="salaryGrowth" type="number" min="0" max="30" step="0.5" value="7"><small>Applied to Basic + DA each year for EPF and salary-linked employer NPS estimates.</small></div>
+<div class="field"><label for="currentEpf">Current EPF balance (₹)</label><input id="currentEpf" type="number" min="0" step="1000" value="0"><small>Enter your current EPF balance; exclude EPS pension balance.</small></div>
+<div class="field"><label for="epfRate">Assumed annual EPF interest (%)</label><input id="epfRate" type="number" min="0" max="15" step="0.05" value="8.25"><small>8.25% is the approved FY 2025–26 rate; future rates can change.</small></div>
 <div class="field"><label for="superAnnual">Employer superannuation contribution (₹/year)</label><input id="superAnnual" type="number" min="0" step="1000" value="0"><small>Enter 0 if not applicable.</small></div>
 <div class="field"><label for="taxRegime">Income-tax regime</label><select id="taxRegime"><option value="new">New tax regime</option><option value="old">Old tax regime</option></select></div>
 <div class="field"><label for="employerType">Employer type</label><select id="employerType"><option value="private">Private sector / PSU / other</option><option value="government">Central or State Government</option></select></div>
 <div class="field"><label for="employerRate">Employer NPS contribution (% of Basic + DA)</label><select id="employerRate"><option value="0">0% — no employer contribution</option><option value="5">5%</option><option value="10">10%</option><option value="14">14%</option></select><small>Enter the actual employer rate under your salary policy.</small></div>
+<div class="field"><label for="npsStopMode">Future NPS contribution plan</label><select id="npsStopMode"><option value="continue">Continue contributions until retirement</option><option value="threshold">Model stopping NPS contributions when employer contributions reach ₹7.5 lakh/year</option></select><small>This is an optional what-if scenario, not a recommendation to stop investing.</small></div>
 <div class="field"><label for="employeeRate">Your own contribution (% of Basic + DA)</label><select id="employeeRate"><option value="0">0% — none</option><option value="5">5%</option><option value="10">10%</option><option value="14">14%</option><option value="custom">Enter a monthly amount</option></select></div>
 <div class="field" id="employeeCustomField" style="display:none"><label for="employeeCustom">Your monthly contribution (₹)</label><input id="employeeCustom" type="number" min="0" step="100" value="0"></div>
 </div><div class="note goodnote" id="contributionSummary">Enter your basic pay to estimate contributions.</div></div>
@@ -89,7 +98,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
 <div class="field"><label for="firstMonth">First future contribution month</label><input id="firstMonth" type="month" value="2026-12"></div>
 <div class="field"><label for="stepMonth">Annual increase month</label><select id="stepMonth"><option value="1">January</option><option value="4" selected>April</option><option value="7">July</option><option value="10">October</option></select></div>
 </div>
-<div class="note" style="margin-top:8px">The 5%, 10% and 14% choices are examples, not universal employee contribution limits. Employer EPF is estimated from Basic + DA at the rate entered; actual PF wages may be capped or differ by employer. Use your payslip for the most accurate figure.</div>
+<div class="note" style="margin-top:8px">The 5%, 10% and 14% choices are examples, not universal employee contribution limits. Employer and employee EPF projections use the rates entered and salary growth assumption; actual PF wages may be capped, employer EPF may be split with EPS, and the EPF balance should exclude EPS. Use your payslip for the most accurate figure.</div>
 </div>
 <div class="card"><h2>Return, inflation & allocation</h2><div class="formgrid">
 <div class="field"><label for="lowReturn">Low return scenario (%)</label><input id="lowReturn" type="number" min="-10" max="30" step="0.5"></div>
@@ -133,7 +142,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
 </ul></div>
 <div class="card"><h2>Important limitations</h2><ul>
 <li>Returns are assumptions, not guarantees or forecasts.</li>
-<li>Asset allocation is displayed but no separate asset-class return forecasts are made.</li>
+<li>EPF is projected separately using editable salary growth, contribution rates and an assumed interest rate; future EPF rates can change.</li><li>Employer EPF + employer NPS + superannuation threshold is modelled as a what-if trigger, not personal tax advice.</li><li>Asset allocation is displayed but no separate asset-class return forecasts are made.</li>
 <li>Charges, taxes, exit rules, annuity rates and future regulatory changes are not modelled.</li>
 <li>Monthly contribution growth may become unrealistic over a 35-year horizon; review affordability and salary growth.</li>
 <li>For retirement decisions, verify current NPS/PFRDA rules and consult a qualified adviser.</li>
@@ -152,7 +161,7 @@ const DEFAULTS={
 const $=id=>document.getElementById(id);
 let state={...DEFAULTS}, sensitivityData=[];
 const inputIds=Object.keys(DEFAULTS);
-let extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employerEpfRate:12,superAnnual:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};
+let extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employerEpfRate:12,employeeEpfRate:12,salaryGrowth:7,currentEpf:0,epfRate:8.25,npsStopMode:"continue",superAnnual:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};
 function num(v){return Number(v)||0}
 function dateFromMonth(s){let [y,m]=s.split("-").map(Number);return new Date(y,m-1,1)}
 function addMonths(d,n){return new Date(d.getFullYear(),d.getMonth()+n,1)}
@@ -193,7 +202,7 @@ function setInputs(){
 }
 function readInputs(){
  inputIds.forEach(k=>{let el=$(k);if(el){state[k]=["dob","valuationDate","firstMonth"].includes(k)?el.value:num(el.value)}});
- Object.keys(extra).forEach(k=>{if($(k))extra[k]=["hasNps","contributionMode","taxRegime","employerType","employeeRate"].includes(k)?$(k).value:num($(k).value)});
+ Object.keys(extra).forEach(k=>{if($(k))extra[k]=["hasNps","contributionMode","taxRegime","employerType","employeeRate","npsStopMode"].includes(k)?$(k).value:num($(k).value)});
  if(extra.hasNps==="no")state.currentCorpus=0;
  if(extra.contributionMode==="salary"){
  const employer=(num(extra.basicPay)+num(extra.daPay))*num(extra.employerRate)/100;
@@ -225,8 +234,47 @@ function svgBars(items,colors){
  });
  s+="</svg>";return s;
 }
+function salaryAt(date){
+ const start=new Date(state.valuationDate+"T12:00:00"), months=Math.max(0,monthsBetween(new Date(start.getFullYear(),start.getMonth(),1),new Date(date.getFullYear(),date.getMonth(),1)));
+ const growth=num(extra.salaryGrowth)/100, years=Math.floor(months/12);
+ return (num(extra.basicPay)+num(extra.daPay))*Math.pow(1+growth,years);
+}
+function projectEPF(){
+ const retire=retirementDate(), first=dateFromMonth(state.firstMonth), start=new Date(state.valuationDate+"T12:00:00");
+ let bal=num(extra.currentEpf), rate=num(extra.epfRate)/100, mr=Math.pow(1+rate,1/12)-1, invested=0, rows=0;
+ let d=new Date(first);
+ while(d<new Date(retire.getFullYear(),retire.getMonth(),1)&&rows<1000){
+  const salary=salaryAt(d), monthly=salary*(num(extra.employeeEpfRate)+num(extra.employerEpfRate))/100;
+  bal=bal*(1+mr)+monthly; invested+=monthly; d=addMonths(d,1); rows++;
+ }
+ const last=rows?addMonths(d,-1):start, remain=Math.max(0,monthsBetween(last,retire));
+ bal*=Math.pow(1+mr,remain);
+ return {corpus:bal,invested,starting:num(extra.currentEpf),rate:num(extra.epfRate)};
+}
+function getNpsStopMonth(){
+ if(extra.npsStopMode!=="threshold"||extra.contributionMode!=="salary")return null;
+ const retire=retirementDate(),first=dateFromMonth(state.firstMonth),limit=new Date(retire.getFullYear(),retire.getMonth(),1);
+ for(let d=new Date(first);d<limit;d=addMonths(d,1)){
+  const salary=salaryAt(d), annualEmployer=12*(salary*(num(extra.employerEpfRate)+num(extra.employerRate))/100+num(extra.superAnnual)/12);
+  if(annualEmployer>=750000)return d;
+ }
+ return null;
+}
+function projectNpsWithStop(rate,step=state.stepUp){
+ const stop=getNpsStopMonth();
+ if(!stop)return {...project(rate,step),stopDate:null};
+ const rows=getSchedule(step).filter(r=>r.date<stop),annual=rate/100,mr=Math.pow(1+annual,1/12)-1;
+ let bal=num(state.currentCorpus),invested=0;
+ for(const r of rows){bal=bal*(1+mr)+r.contribution;invested+=r.contribution;}
+ const last=rows.length?rows[rows.length-1].date:new Date(state.valuationDate+"T12:00:00"),retire=retirementDate();
+ bal*=Math.pow(1+mr,Math.max(0,monthsBetween(last,retire)));
+ const years=(retire-new Date(state.valuationDate+"T12:00:00"))/(365.2425*86400000),real=bal/Math.pow(1+num(state.inflation)/100,years);
+ return {corpus:bal,invested,starting:num(state.currentCorpus),totalInvested:invested+num(state.currentCorpus),gain:bal-invested-num(state.currentCorpus),real,years,rows,lastContribution:rows.length?rows[rows.length-1].contribution:0,stopDate:stop};
+}
 function renderDashboard(){
- let low=project(state.lowReturn),base=project(state.baseReturn),high=project(state.highReturn),all=[low,base,high];
+ let low=projectNpsWithStop(state.lowReturn),base=projectNpsWithStop(state.baseReturn),high=projectNpsWithStop(state.highReturn),all=[low,base,high];
+ const epf=projectEPF();$("epfKpi").textContent=crore(epf.corpus);$("epfSub").textContent=fmtPct(epf.rate)+" assumed EPF interest · includes employee + employer EPF estimates";$("combinedKpi").textContent=crore(base.corpus+epf.corpus);$("combinedSub").textContent="NPS "+crore(base.corpus)+" + EPF "+crore(epf.corpus);
+ const stop=getNpsStopMonth();$("stopSummary").textContent=extra.npsStopMode==="threshold"?(stop?"At the assumed salary growth, projected employer EPF + employer NPS + superannuation reaches ₹7.5 lakh/year around "+monthLabel(stop)+". This scenario stops future NPS deposits from that month; the existing NPS corpus remains invested and compounds to retirement.":"The projected employer contributions do not reach ₹7.5 lakh/year before retirement, so NPS contributions continue in this scenario."):"NPS contributions are modelled to continue until retirement. Choose the threshold-based option in Inputs to see a stop-contribution what-if scenario.";
  $("kpiCorpus").textContent=crore(base.corpus);$("kpiReturn").textContent=fmtPct(state.baseReturn)+" assumed annual return";
  $("kpiReal").textContent=crore(base.real);$("kpiInflation").textContent=fmtPct(state.inflation)+" inflation · "+base.years.toFixed(1)+" years";
  $("kpiInvested").textContent=crore(base.invested);$("kpiLast").textContent=fmtMoney(base.lastContribution);
@@ -246,7 +294,7 @@ function renderSensitivity(){
  if(!steps.length||!rets.length){$("sensitivityTable").textContent="Enter valid comma-separated percentages.";return}
  sensitivityData=[];
  let html=`<table class="sensitivity"><thead><tr><th>Step-up ↓ / Return →</th>${rets.map(r=>`<th>${r}%</th>`).join("")}</tr></thead><tbody>`;
- steps.forEach(s=>{html+=`<tr><th>${s}%</th>`;rets.forEach(r=>{let p=project(r,s);sensitivityData.push({step:s,return:r,corpus:p.corpus,real:p.real});let selected=s===state.stepUp&&[state.lowReturn,state.baseReturn,state.highReturn].includes(r);html+=`<td class="${selected?'selected':''}" title="${crore(p.real)} in today's rupees">${crore(p.corpus)}</td>`});html+="</tr>"});
+ steps.forEach(s=>{html+=`<tr><th>${s}%</th>`;rets.forEach(r=>{let p=projectNpsWithStop(r,s);sensitivityData.push({step:s,return:r,corpus:p.corpus,real:p.real});let selected=s===state.stepUp&&[state.lowReturn,state.baseReturn,state.highReturn].includes(r);html+=`<td class="${selected?'selected':''}" title="${crore(p.real)} in today's rupees">${crore(p.corpus)}</td>`});html+="</tr>"});
  html+="</tbody></table>";$("sensitivityTable").innerHTML=html;
  let pick=sensitivityData.filter(x=>[state.lowReturn,state.baseReturn,state.highReturn].includes(x.return)&&x.step===state.stepUp);
  $("sensitivityReal").textContent=pick.length?pick.map(x=>`${x.step}% step-up / ${x.return}% return: ${crore(x.real)} in today's rupees`).join(" · "):"Hover over a table cell to see its inflation-adjusted value.";
@@ -274,10 +322,10 @@ function updateContributionSummary(){
 function renderSaved(){
  let arr=loadScenarios();
  if(!arr.length){$("savedScenarios").innerHTML='<p class="sub">No saved plans yet. Save your current plan above.</p>';return}
- $("savedScenarios").innerHTML=`<table><thead><tr><th>Plan</th><th>Step-up</th><th>Base return</th><th>Corpus</th><th></th></tr></thead><tbody>${arr.map((x,i)=>{let p=projectFor(x.state,x.state.baseReturn,x.state.stepUp);return `<tr><td><strong>${escapeHtml(x.name)}</strong></td><td>${x.state.stepUp}%</td><td>${x.state.baseReturn}%</td><td>${crore(p.corpus)}</td><td><button class="danger" onclick="deleteScenario(${i})">Delete</button></td></tr>`}).join("")}</tbody></table>`;
+ $("savedScenarios").innerHTML=`<table><thead><tr><th>Plan</th><th>Step-up</th><th>Base return</th><th>Corpus</th><th></th></tr></thead><tbody>${arr.map((x,i)=>{let p=projectFor(x.state,x.state.baseReturn,x.state.stepUp,x.extra);return `<tr><td><strong>${escapeHtml(x.name)}</strong></td><td>${x.state.stepUp}%</td><td>${x.state.baseReturn}%</td><td>${crore(p.corpus)}</td><td><button class="danger" onclick="deleteScenario(${i})">Delete</button></td></tr>`}).join("")}</tbody></table>`;
 }
 function projectFor(st,rate,step){
- const old=state;state=st;let p=project(rate,step);state=old;return p;
+ const old=state,oldExtra=extra;state=st;extra=arguments.length>3?arguments[3]:oldExtra;let p=projectNpsWithStop(rate,step);state=old;extra=oldExtra;return p;
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 window.deleteScenario=i=>{let a=loadScenarios();a.splice(i,1);localStorage.setItem("nps_scenarios",JSON.stringify(a));renderSaved()};
@@ -286,15 +334,15 @@ function activateTab(id){document.querySelectorAll(".tab").forEach(b=>b.classLis
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.tab)));
 $("applyBtn").addEventListener("click",()=>{readInputs();refresh();activateTab("dashboard")});
 $("saveInputs").addEventListener("click",()=>{readInputs();let e=validate();if(e.length){alert(e.join("\n"));return}saveLocal();alert("Inputs saved on this device.")});
-$("resetBtn").addEventListener("click",()=>{if(confirm("Clear the assumptions and start with a blank calculator?")){state={...DEFAULTS};extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employerEpfRate:12,superAnnual:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};setInputs();refresh(true)}});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Clear the assumptions and start with a blank calculator?")){state={...DEFAULTS};extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employerEpfRate:12,employeeEpfRate:12,salaryGrowth:7,currentEpf:0,epfRate:8.25,npsStopMode:"continue",superAnnual:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};setInputs();refresh(true)}});
 $("runSensitivity").addEventListener("click",()=>{renderSensitivity()});
-$("saveScenario").addEventListener("click",()=>{readInputs();let e=validate();if(e.length){alert(e.join("\n"));return}let name=$("scenarioName").value.trim()||"Scenario "+(loadScenarios().length+1);let a=loadScenarios();a.push({name,state:{...state}});localStorage.setItem("nps_scenarios",JSON.stringify(a));$("scenarioName").value="";renderSaved();alert("Scenario saved locally.")});
+$("saveScenario").addEventListener("click",()=>{readInputs();let e=validate();if(e.length){alert(e.join("\n"));return}let name=$("scenarioName").value.trim()||"Scenario "+(loadScenarios().length+1);let a=loadScenarios();a.push({name,state:{...state},extra:{...extra}});localStorage.setItem("nps_scenarios",JSON.stringify(a));$("scenarioName").value="";renderSaved();alert("Scenario saved locally.")});
 $("exportCsv").addEventListener("click",()=>{if(!sensitivityData.length)renderSensitivity();let csv="Step-up (%),Return (%),Retirement corpus (INR),Today's value (INR)\n"+sensitivityData.map(x=>[x.step,x.return,Math.round(x.corpus),Math.round(x.real)].join(",")).join("\n");let blob=new Blob([csv],{type:"text/csv"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NPS_sensitivity.csv";a.click();URL.revokeObjectURL(url)});
 $("clearData").addEventListener("click",()=>{if(confirm("Delete saved inputs and all saved scenarios from this browser?")){localStorage.removeItem("nps_inputs");localStorage.removeItem("nps_scenarios");state={...DEFAULTS};setInputs();refresh();alert("Local data cleared.")}});
 let saved={};try{saved=JSON.parse(localStorage.getItem("nps_inputs")||"{}")}catch(e){}
 if(saved._extra){extra={...extra,...saved._extra};delete saved._extra}
 state={...DEFAULTS,...saved};setInputs();refresh(true);
-["hasNps","contributionMode","basicPay","daPay","taxRegime","employerType","employerRate","employerEpfRate","superAnnual","employeeRate","employeeCustom","manualMonthly"].forEach(id=>$(id).addEventListener("input",()=>{syncContributionUI();readInputs();if(validate().length===0)renderDashboard()}));
+["hasNps","contributionMode","basicPay","daPay","taxRegime","employerType","employerRate","employerEpfRate","employeeEpfRate","salaryGrowth","currentEpf","epfRate","npsStopMode","superAnnual","employeeRate","employeeCustom","manualMonthly"].forEach(id=>$(id).addEventListener("input",()=>{syncContributionUI();readInputs();if(validate().length===0)renderDashboard()}));
 $("hasNps").addEventListener("change",()=>{syncContributionUI();if(extra.hasNps==="no"){$("currentCorpus").value=0;state.currentCorpus=0;if(validate().length===0)renderDashboard()}});
 $("contributionMode").addEventListener("change",syncContributionUI);
 $("employeeRate").addEventListener("change",syncContributionUI);
