@@ -63,7 +63,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
 <div class="toolbar"><div><strong>Projection assumptions</strong><div class="sub">Edit the fields and apply your assumptions to update the projection.</div></div><button id="saveInputs" class="secondary">Save on this device</button></div>
 <div class="grid two">
 <div class="card"><h2>1. Your NPS starting point</h2>
-<div class="field"><label for="hasNps">Do you already have an NPS account?</label><select id="hasNps"><option value="no">No — I am planning to start</option><option value="yes">Yes — I already invest in NPS</option></select><small>If you are new to NPS, the calculator starts your corpus at ₹0.</small></div>
+<div class="field"><label for="hasNps">Do you already have an NPS account?</label><select id="hasNps"><option value="no">No — I am planning to start</option><option value="yes">Yes — I already invest in NPS</option></select><small>If you are new to NPS, the calculator starts your corpus at ₹0. If you already invest, enter your latest NPS market value.</small></div>
 <div class="formgrid">
 <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date"></div>
 <div class="field"><label for="retAge">Planned retirement age</label><input id="retAge" type="number" min="50" max="75" step="1" value="60"></div>
@@ -75,6 +75,8 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
 <div id="salaryInputs"><div class="formgrid">
 <div class="field"><label for="basicPay">Monthly basic pay (₹)</label><input id="basicPay" type="number" min="0" step="500" placeholder="e.g. 50000"></div>
 <div class="field"><label for="daPay">Monthly dearness allowance (₹)</label><input id="daPay" type="number" min="0" step="500" value="0"><small>Enter DA only if included in salary for NPS purposes.</small></div>
+<div class="field"><label for="employerEpfRate">Employer EPF rate (% of Basic + DA)</label><input id="employerEpfRate" type="number" min="0" max="100" step="0.5" value="12"><small>Default 12%. Adjust if your employer uses a PF wage ceiling or a different rate.</small></div>
+<div class="field"><label for="superAnnual">Employer superannuation contribution (₹/year)</label><input id="superAnnual" type="number" min="0" step="1000" value="0"><small>Enter 0 if not applicable.</small></div>
 <div class="field"><label for="taxRegime">Income-tax regime</label><select id="taxRegime"><option value="new">New tax regime</option><option value="old">Old tax regime</option></select></div>
 <div class="field"><label for="employerType">Employer type</label><select id="employerType"><option value="private">Private sector / PSU / other</option><option value="government">Central or State Government</option></select></div>
 <div class="field"><label for="employerRate">Employer NPS contribution (% of Basic + DA)</label><select id="employerRate"><option value="0">0% — no employer contribution</option><option value="5">5%</option><option value="10">10%</option><option value="14">14%</option></select><small>Enter the actual employer rate under your salary policy.</small></div>
@@ -87,7 +89,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
 <div class="field"><label for="firstMonth">First future contribution month</label><input id="firstMonth" type="month" value="2026-12"></div>
 <div class="field"><label for="stepMonth">Annual increase month</label><select id="stepMonth"><option value="1">January</option><option value="4" selected>April</option><option value="7">July</option><option value="10">October</option></select></div>
 </div>
-<div class="note" style="margin-top:8px">The 5%, 10% and 14% choices are example contribution rates, not universal employee limits. Employer NPS is optional for many private-sector employers and depends on company policy.</div>
+<div class="note" style="margin-top:8px">The 5%, 10% and 14% choices are examples, not universal employee contribution limits. Employer EPF is estimated from Basic + DA at the rate entered; actual PF wages may be capped or differ by employer. Use your payslip for the most accurate figure.</div>
 </div>
 <div class="card"><h2>Return, inflation & allocation</h2><div class="formgrid">
 <div class="field"><label for="lowReturn">Low return scenario (%)</label><input id="lowReturn" type="number" min="-10" max="30" step="0.5"></div>
@@ -150,7 +152,7 @@ const DEFAULTS={
 const $=id=>document.getElementById(id);
 let state={...DEFAULTS}, sensitivityData=[];
 const inputIds=Object.keys(DEFAULTS);
-let extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};
+let extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employerEpfRate:12,superAnnual:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};
 function num(v){return Number(v)||0}
 function dateFromMonth(s){let [y,m]=s.split("-").map(Number);return new Date(y,m-1,1)}
 function addMonths(d,n){return new Date(d.getFullYear(),d.getMonth()+n,1)}
@@ -264,9 +266,10 @@ function updateContributionSummary(){
  if(!$("contributionSummary"))return;
  const basic=num($("basicPay").value),da=num($("daPay").value),er=num($("employerRate").value);
  const choice=$("employeeRate").value,employee=choice==="custom"?num($("employeeCustom").value):basic*num(choice)/100;
- const employer=(basic+da)*er/100,cap=employerTaxCap(),limit=(basic+da)*cap/100,total=employer+employee;
+ const employer=(basic+da)*er/100,epf=(basic+da)*num($("employerEpfRate").value)/100,superMonthly=num($("superAnnual").value)/12,cap=employerTaxCap(),limit=(basic+da)*cap/100,total=employer+employee,annualEmployer=12*(epf+employer+superMonthly),headroom=Math.max(0,750000-annualEmployer),excess=Math.max(0,annualEmployer-750000),epfOnlyAnnual=12*epf;
  const warning=er>cap?"<br><b>Note:</b> Your selected employer rate exceeds the indicative Section 80CCD(2) deduction ceiling for this tax regime/employer category. The excess may not qualify for deduction and may have tax implications.":"";
- $("contributionSummary").innerHTML="<b>Estimated monthly NPS contribution: "+fmtMoney(total)+"</b><br>Employer: "+fmtMoney(employer)+" · Your contribution: "+fmtMoney(employee)+"<br>Indicative employer tax-deduction ceiling: "+cap+"% of Basic + eligible DA (about "+fmtMoney(limit)+"/month)."+warning+"<br><small>Employee's own tax deduction is separate: under the old regime, Section 80CCD(1) is generally subject to 10% of salary and the overall ₹1.5 lakh limit, with a possible additional ₹50,000 under 80CCD(1B). These personal-contribution deductions are not available under the new regime.</small>";
+ const thresholdNote=epfOnlyAnnual>=750000?"Employer EPF alone reaches the ₹7.5 lakh annual threshold. Employer NPS/superannuation contributions would add to the taxable excess.":excess>0?"Combined employer contributions exceed ₹7.5 lakh by "+fmtMoney(excess)+" per year; this excess is generally taxable as a perquisite.":"Estimated remaining room under the ₹7.5 lakh employer-contribution threshold: "+fmtMoney(headroom)+" per year.";
+ $("contributionSummary").innerHTML="<b>Estimated monthly NPS contribution: "+fmtMoney(total)+"</b><br>Employer NPS: "+fmtMoney(employer)+" · Your contribution: "+fmtMoney(employee)+"<hr><b>Employer contribution tax check (annual)</b><br>Employer EPF: "+fmtMoney(epfOnlyAnnual)+" · Employer NPS: "+fmtMoney(12*employer)+" · Superannuation: "+fmtMoney(12*superMonthly)+"<br><b>Combined: "+fmtMoney(annualEmployer)+" / ₹7,50,000</b><br>"+thresholdNote+"<br><small>Section 17(2)(vii): aggregate employer contributions to recognised PF, NPS and approved superannuation above ₹7.5 lakh/year are taxable as a perquisite. This is not a limit on your own employee EPF/NPS contributions. Employer NPS deduction under Section 80CCD(2) is a separate rule (generally up to 14% of salary under the new regime; under the old regime generally 10% for non-government and 14% for government employees). Verify actual employer PF wages/contributions from your payslip.</small>";
 }
 function renderSaved(){
  let arr=loadScenarios();
@@ -283,7 +286,7 @@ function activateTab(id){document.querySelectorAll(".tab").forEach(b=>b.classLis
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.tab)));
 $("applyBtn").addEventListener("click",()=>{readInputs();refresh();activateTab("dashboard")});
 $("saveInputs").addEventListener("click",()=>{readInputs();let e=validate();if(e.length){alert(e.join("\n"));return}saveLocal();alert("Inputs saved on this device.")});
-$("resetBtn").addEventListener("click",()=>{if(confirm("Clear the assumptions and start with a blank calculator?")){state={...DEFAULTS};extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};setInputs();refresh(true)}});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Clear the assumptions and start with a blank calculator?")){state={...DEFAULTS};extra={hasNps:"no",contributionMode:"salary",basicPay:0,daPay:0,taxRegime:"new",employerType:"private",employerRate:0,employerEpfRate:12,superAnnual:0,employeeRate:"0",employeeCustom:0,manualMonthly:5000};setInputs();refresh(true)}});
 $("runSensitivity").addEventListener("click",()=>{renderSensitivity()});
 $("saveScenario").addEventListener("click",()=>{readInputs();let e=validate();if(e.length){alert(e.join("\n"));return}let name=$("scenarioName").value.trim()||"Scenario "+(loadScenarios().length+1);let a=loadScenarios();a.push({name,state:{...state}});localStorage.setItem("nps_scenarios",JSON.stringify(a));$("scenarioName").value="";renderSaved();alert("Scenario saved locally.")});
 $("exportCsv").addEventListener("click",()=>{if(!sensitivityData.length)renderSensitivity();let csv="Step-up (%),Return (%),Retirement corpus (INR),Today's value (INR)\n"+sensitivityData.map(x=>[x.step,x.return,Math.round(x.corpus),Math.round(x.real)].join(",")).join("\n");let blob=new Blob([csv],{type:"text/csv"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NPS_sensitivity.csv";a.click();URL.revokeObjectURL(url)});
@@ -291,7 +294,7 @@ $("clearData").addEventListener("click",()=>{if(confirm("Delete saved inputs and
 let saved={};try{saved=JSON.parse(localStorage.getItem("nps_inputs")||"{}")}catch(e){}
 if(saved._extra){extra={...extra,...saved._extra};delete saved._extra}
 state={...DEFAULTS,...saved};setInputs();refresh(true);
-["hasNps","contributionMode","basicPay","daPay","taxRegime","employerType","employerRate","employeeRate","employeeCustom","manualMonthly"].forEach(id=>$(id).addEventListener("input",()=>{syncContributionUI();readInputs();if(validate().length===0)renderDashboard()}));
+["hasNps","contributionMode","basicPay","daPay","taxRegime","employerType","employerRate","employerEpfRate","superAnnual","employeeRate","employeeCustom","manualMonthly"].forEach(id=>$(id).addEventListener("input",()=>{syncContributionUI();readInputs();if(validate().length===0)renderDashboard()}));
 $("hasNps").addEventListener("change",()=>{syncContributionUI();if(extra.hasNps==="no"){$("currentCorpus").value=0;state.currentCorpus=0;if(validate().length===0)renderDashboard()}});
 $("contributionMode").addEventListener("change",syncContributionUI);
 $("employeeRate").addEventListener("change",syncContributionUI);
